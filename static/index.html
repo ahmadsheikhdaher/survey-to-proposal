@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>من الاستبيان لمقترح التمويل</title>
+  <link rel="stylesheet" href="/tokens.css" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-main">
+        <div class="brand-badge" aria-hidden="true">م</div>
+        <div>
+          <h1 data-i18n="appTitle">من الاستبيان لمقترح التمويل</h1>
+          <p class="subtitle" data-i18n="appSubtitle">محلي — بدون خدمات خارجية</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <div class="privacy-pill">
+          <span class="dot" aria-hidden="true"></span>
+          <span data-i18n="privacyPill">البيانات الشخصية مستبعدة افتراضياً</span>
+        </div>
+        <button type="button" class="btn-lang" id="langToggleBtn" data-i18n="langToggleLabel" data-i18n-aria="langToggleAria" aria-label="تبديل اللغة إلى الإنكليزية">EN</button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ١. اختيار / استبدال ملف Excel (الإجراء الرئيسي في شاشة البداية) -->
+      <section class="card upload-card" aria-label="Excel upload">
+        <div class="upload-zone" id="uploadZone" role="button" tabindex="0">
+          <input type="file" id="fileInput" accept=".xlsx" hidden />
+          <div class="upload-icon" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+          </div>
+          <div class="upload-text">
+            <strong id="uploadHeadline" data-i18n="uploadHeadlineEmpty">ارفع ملف Excel (.xlsx)</strong>
+            <span id="uploadSub" data-i18n="uploadSubEmpty">اسحب الملف أو اضغط للاختيار.</span>
+          </div>
+          <div class="upload-actions">
+            <button type="button" class="btn btn-primary" id="browseBtn" data-i18n="browseBtnEmpty">اختيار ملف</button>
+          </div>
+        </div>
+        <div class="status-bar" id="statusBar" hidden></div>
+        <div class="error-box" id="globalErrorBox" hidden role="alert">
+          <div id="globalErrorText"></div>
+          <button type="button" class="btn btn-secondary btn-sm" id="retryAnalyzeBtn" hidden style="margin-top:8px;" data-i18n="retryBtn">إعادة المحاولة</button>
+        </div>
+      </section>
+
+      <!-- ٢. مطابقة الأعمدة وتأكيد الإعداد قبل التحليل -->
+      <section class="card preview-card anim-enter" id="previewSection" hidden>
+        <div class="status-bar" id="previewPendingBanner" style="margin-top:0;margin-bottom:12px;"></div>
+        <div class="section-head">
+          <div>
+            <h2 data-i18n="schemaTitle">مطابقة الأعمدة</h2>
+            <p class="card-sub" data-i18n="schemaSub">راجع الورقة وصف العناوين ونوع كل عمود قبل التحليل.</p>
+          </div>
+          <button type="button" class="btn btn-secondary btn-sm" id="editSchemaBtn" hidden data-i18n="collapseBtn">طيّ</button>
+        </div>
+
+        <div class="preview-controls">
+          <div class="control-group">
+            <label for="sheetSelect" data-i18n="sheetLabel">الورقة</label>
+            <select id="sheetSelect"></select>
+          </div>
+          <div class="control-group">
+            <label for="headerRowInput" data-i18n="headerRowLabel">صف العناوين</label>
+            <input type="number" id="headerRowInput" min="1" step="1" />
+          </div>
+          <button type="button" class="btn btn-secondary" id="refreshPreviewBtn" data-i18n="refreshPreviewBtn">تحديث المعاينة</button>
+        </div>
+
+        <div class="notice-banner" id="previewIdNotice" hidden></div>
+
+        <details class="preview-rows-details">
+          <summary data-i18n="previewRowsSummary">معاينة الصفوف الأولى</summary>
+          <div class="table-scroll" tabindex="0">
+            <table class="data-table compact" id="previewRowsTable"></table>
+          </div>
+        </details>
+
+        <div class="table-scroll schema-table-wrap" tabindex="0">
+          <table class="data-table" id="schemaTable">
+            <thead>
+              <tr>
+                <th data-i18n="thColumn">العمود</th>
+                <th data-i18n="thSample">عيّنة</th>
+                <th data-i18n="thType">النوع</th>
+                <th data-i18n="thDelimiter">الفاصل (للمتعدد)</th>
+                <th data-i18n="thRole">الدور</th>
+                <th data-i18n="thCondition">شرطي (اختياري)</th>
+              </tr>
+            </thead>
+            <tbody id="schemaTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="preview-footer">
+          <span class="card-sub" id="previewEstimate"></span>
+          <button type="button" class="btn btn-primary btn-next" id="runAnalyzeBtn" data-i18n="runAnalyzeBtn">اعتماد وتحليل</button>
+        </div>
+      </section>
+
+      <!-- ملخّص التحليل: بطاقتان فقط وتبقيان مخفيتين حتى ينجح التحليل -->
+      <section class="summary-grid anim-enter" id="summarySection" hidden>
+        <div class="stat-card">
+          <span class="stat-label" data-i18n="statTotalLabel">عدد الردود</span>
+          <strong class="stat-value" id="statTotal">0</strong>
+          <span class="stat-meta" id="statTotalMeta"></span>
+        </div>
+        <div class="stat-card stat-warn">
+          <span class="stat-label" data-i18n="statDupLabel">المعرّفات المكررة</span>
+          <strong class="stat-value" id="statDuplicates">—</strong>
+          <span class="stat-meta" id="statDuplicatesMeta"></span>
+        </div>
+      </section>
+
+      <section class="alerts-card anim-enter" id="alertsSection" hidden role="status" aria-live="polite"></section>
+
+      <!-- ٣. مساحة العمل الرئيسية -->
+      <section id="workspaceSection" hidden class="anim-enter">
+        <div class="workspace-top-row">
+          <nav class="tabs" role="tablist">
+            <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="results">
+              <span data-i18n="tabResults">النتائج</span>
+              <span class="tab-count" id="tabCountResults">0</span>
+            </button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="responses">
+              <span data-i18n="tabResponses">الردود</span>
+              <span class="tab-count" id="tabCountResponses">0</span>
+            </button>
+            <button type="button" class="tab" role="tab" aria-selected="false" data-tab="proposal">
+              <span data-i18n="tabProposal">مسودة المقترح</span>
+              <span class="tab-count" data-i18n="tabProposalMeta">٣ خطوات</span>
+            </button>
+          </nav>
+          <button type="button" class="btn btn-secondary btn-sm" id="reopenSchemaBtn" data-i18n="reopenSchemaBtn">تعديل الأعمدة</button>
+        </div>
+
+        <!-- تبويب النتائج -->
+        <div class="tab-panel active" id="panel-results" role="tabpanel">
+          <div class="toolbar card">
+            <div class="control-group control-grow">
+              <label for="resultsRoleFilter" data-i18n="roleFilterLabel">الدور</label>
+              <select id="resultsRoleFilter"></select>
+            </div>
+            <div class="control-group control-grow">
+              <label for="resultsQuestionSelect" data-i18n="questionFilterLabel">السؤال</label>
+              <select id="resultsQuestionSelect"></select>
+            </div>
+          </div>
+          <div id="resultsContainer" class="results-list"></div>
+        </div>
+
+        <!-- تبويب الردود -->
+        <div class="tab-panel" id="panel-responses" role="tabpanel" hidden>
+          <div class="card export-bar">
+            <div class="export-info">
+              <strong data-i18n="exportResponsesTitle">تصدير الردود</strong>
+              <span data-i18n="exportResponsesSub">دون بيانات شخصية أو صيغ تنفيذية.</span>
+            </div>
+            <div class="export-buttons" id="responseExportLinks">
+              <a class="btn btn-primary btn-sm resp-exp-link" href="/api/export/responses.xlsx" download="الردود_المنظفة.xlsx">Excel (.xlsx)</a>
+              <a class="btn btn-outline btn-sm resp-exp-link" href="/api/export/responses.csv" download="الردود_المنظفة.csv">CSV</a>
+              <a class="btn btn-outline btn-sm resp-exp-link" href="/api/export/responses.md" download="الردود_المنظفة.md">Markdown</a>
+              <a class="btn btn-outline btn-sm resp-exp-link" href="/api/export/responses.json" download="الردود_المنظفة.json">JSON</a>
+            </div>
+          </div>
+
+          <div class="toolbar card">
+            <div class="control-group control-grow">
+              <label for="responseSearchInput" data-i18n="searchLabel">بحث</label>
+              <input type="search" id="responseSearchInput" data-i18n-ph="searchRespPlaceholder" placeholder="رقم تسلسلي (R-001) أو نص" />
+            </div>
+            <div class="control-group">
+              <label for="responseDupFilter" data-i18n="dupFilterLabel">التكرار</label>
+              <select id="responseDupFilter"></select>
+            </div>
+          </div>
+
+          <div class="card table-card">
+            <div class="table-meta-bar">
+              <span id="responsesShownCount"></span>
+              <div class="pagination-controls" id="responsesPagination"></div>
+            </div>
+            <div class="table-scroll" tabindex="0">
+              <table class="data-table" id="responsesTable">
+                <thead id="responsesTableHead"></thead>
+                <tbody id="responsesTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- تبويب مسودة المقترح (٣ خطوات) -->
+        <div class="tab-panel" id="panel-proposal" role="tabpanel" hidden>
+          <div class="source-strip">
+            <span><span data-i18n="sourcePrefix">مصدر الأرقام:</span> <strong data-i18n="sourceValue">الملف المرفوع (غير متحقق ميدانياً)</strong></span>
+            <span class="path-hint" data-i18n="pathHint">سياق المبادرة ← الأدلة ← المسودة والتنزيل</span>
+          </div>
+
+          <nav class="wizard-stepper card" aria-label="Proposal steps">
+            <button type="button" class="wizard-step active" data-step="1" aria-current="step">
+              <span class="step-num">1</span>
+              <span class="step-text">
+                <strong data-i18n="step1Title">سياق المبادرة</strong>
+                <small data-i18n="step1Sub">البيانات الأساسية</small>
+              </span>
+            </button>
+            <div class="step-divider" aria-hidden="true"></div>
+            <button type="button" class="wizard-step" data-step="2">
+              <span class="step-num">2</span>
+              <span class="step-text">
+                <strong data-i18n="step2Title">الأدلة</strong>
+                <small data-i18n="step2Sub">اختيار ومراجعة</small>
+              </span>
+            </button>
+            <div class="step-divider" aria-hidden="true"></div>
+            <button type="button" class="wizard-step" data-step="3">
+              <span class="step-num">3</span>
+              <span class="step-text">
+                <strong data-i18n="step3Title">المسودة والتنزيل</strong>
+                <small data-i18n="step3Sub">تعديل وتصدير</small>
+              </span>
+            </button>
+          </nav>
+
+          <!-- الخطوة ١ -->
+          <div class="card proposal-card wizard-pane anim-enter" id="propStep1">
+            <h2 data-i18n="step1Title">سياق المبادرة</h2>
+
+            <div class="form-grid" style="margin-top:14px;">
+              <div class="control-group">
+                <label for="propInitiative"><span data-i18n="lblInitiative">اسم المبادرة</span> <span class="req">*</span></label>
+                <input type="text" id="propInitiative" data-i18n-ph="phInitiative" placeholder="اسم المبادرة" />
+              </div>
+              <div class="control-group">
+                <label for="propSector"><span data-i18n="lblSector">مجال الدعم</span> <span class="req">*</span></label>
+                <select id="propSector"></select>
+              </div>
+              <div class="control-group" id="propSectorOtherWrap" hidden>
+                <label for="propSectorOther"><span data-i18n="lblSectorOther">توضيح المجال</span> <span class="req">*</span></label>
+                <input type="text" id="propSectorOther" data-i18n-ph="phSectorOther" placeholder="اكتب المجال" />
+              </div>
+              <div class="control-group">
+                <label for="propTarget"><span data-i18n="lblTarget">الفئة المستهدفة</span> <span class="req">*</span></label>
+                <select id="propTarget" disabled></select>
+              </div>
+              <div class="control-group" id="propTargetOtherWrap" hidden>
+                <label for="propTargetOther"><span data-i18n="lblTargetOther">توضيح الفئة</span> <span class="req">*</span></label>
+                <input type="text" id="propTargetOther" data-i18n-ph="phTargetOther" placeholder="اكتب الفئة" />
+              </div>
+            </div>
+
+            <div class="gov-box">
+              <span class="field-label"><span data-i18n="lblGov">المحافظة (يمكن اختيار أكثر من واحدة)</span> <span class="req">*</span></span>
+              <div class="gov-grid" id="govCheckboxGrid"></div>
+              <div class="control-group" id="govOtherWrap" hidden style="margin-top: 10px;">
+                <label for="propGovOther" data-i18n="lblGovOther">توضيح الموقع (اختياري)</label>
+                <input type="text" id="propGovOther" data-i18n-ph="phGovOther" placeholder="المنطقة أو الموقع" />
+              </div>
+            </div>
+
+            <div class="form-grid form-grid-1">
+              <div class="control-group">
+                <label for="propTeamNotes"><span data-i18n="lblTeamNotes">ملاحظات الفريق عن التحدي</span> <span class="req">*</span></label>
+                <textarea id="propTeamNotes" rows="3" data-i18n-ph="phTeamNotes" placeholder="سياق الفريق (ليس نتيجة استبيان)"></textarea>
+              </div>
+              <div class="control-group">
+                <label for="propDonorInstructions" data-i18n="lblDonor">تعليمات الجهة الداعمة (اختياري)</label>
+                <textarea id="propDonorInstructions" rows="2" data-i18n-ph="phDonor" placeholder="إن وُجدت شروط مكتوبة"></textarea>
+              </div>
+            </div>
+
+            <div class="error-box" id="propStep1Error" hidden role="alert"></div>
+
+            <div class="wizard-nav">
+              <span class="wizard-nav-hint" data-i18n="requiredHint">* حقل مطلوب</span>
+              <button type="button" class="btn btn-primary btn-next" id="step1NextBtn" data-i18n="btnNextEvidence">التالي: الأدلة ←</button>
+            </div>
+          </div>
+
+          <!-- الخطوة ٢ -->
+          <div class="card proposal-card wizard-pane anim-enter" id="propStep2" hidden>
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="step2Title">الأدلة</h2>
+                <p class="card-sub" data-i18n="evidenceSub">الترتيب: ملاءمة ← تغطية ← تكرار ← شدّة.</p>
+              </div>
+              <div class="evidence-summary-actions">
+                <span class="pill pill-info"><span data-i18n="selectedCountFmt">المختارة:</span> <strong id="selectedEvidenceCount">0</strong></span>
+                <button type="button" class="btn btn-secondary btn-sm" id="clearEvidenceBtn" data-i18n="clearEvidenceBtn">استبعاد الكل</button>
+              </div>
+            </div>
+
+            <div id="sufficiencyAlerts" class="sufficiency-box" hidden></div>
+
+            <div class="evidence-toolbar">
+              <input type="search" id="evidenceSearchInput" data-i18n-ph="phEvidenceSearch" placeholder="ابحث في الأسئلة أو الخيارات" />
+              <div class="filter-chips">
+                <label class="chip-toggle">
+                  <input type="checkbox" id="showAllEvidenceToggle" />
+                  <span data-i18n="showAllQuestions">إظهار كل الأسئلة</span>
+                </label>
+              </div>
+            </div>
+
+            <div id="evidenceGroupsContainer" class="evidence-groups"></div>
+
+            <div class="error-box" id="propStep2Error" hidden role="alert"></div>
+
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-secondary" id="step2PrevBtn" data-i18n="btnPrev">→ السابق</button>
+              <button type="button" class="btn btn-primary btn-next" id="generateDraftBtn" data-i18n="btnNextDraft">التالي: المسودة ←</button>
+            </div>
+          </div>
+
+          <!-- الخطوة ٣ -->
+          <div class="card proposal-card wizard-pane anim-enter" id="propStep3" hidden>
+            <div class="section-head">
+              <div>
+                <h2 data-i18n="step3Title">المسودة والتنزيل</h2>
+                <p class="card-sub" data-i18n="draftSub">التصدير يأخذ آخر تعديل ويستبعد البيانات الشخصية.</p>
+              </div>
+              <button type="button" class="btn btn-secondary btn-sm" id="regenerateDraftBtn" data-i18n="regenBtn">إعادة التوليد</button>
+            </div>
+
+            <div id="draftWarningsBox" class="draft-warnings-box" hidden></div>
+
+            <div class="export-panel">
+              <span class="field-label" data-i18n="downloadDraftLabel" style="display:block;margin-bottom:8px;">تنزيل المسودة:</span>
+              <div class="export-buttons" id="draftExportButtons">
+                <button type="button" class="btn btn-primary btn-sm draft-exp-btn" data-fmt="docx">Word (.docx)</button>
+                <button type="button" class="btn btn-primary btn-sm draft-exp-btn" data-fmt="pdf" id="pdfExportBtn">PDF (.pdf)</button>
+                <button type="button" class="btn btn-outline btn-sm draft-exp-btn" data-fmt="xlsx">Excel (.xlsx)</button>
+                <button type="button" class="btn btn-outline btn-sm draft-exp-btn" data-fmt="pptx">PowerPoint (.pptx)</button>
+                <button type="button" class="btn btn-outline btn-sm draft-exp-btn" data-fmt="md">Markdown (.md)</button>
+                <button type="button" class="btn btn-outline btn-sm draft-exp-btn" data-fmt="txt" data-i18n="txtExportLabel">نص (.txt)</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="copyDraftBtn" data-i18n="copyMdBtn">نسخ Markdown</button>
+              </div>
+              <div class="card-sub" id="pdfStatusHint" hidden style="margin-top:8px;"></div>
+            </div>
+
+            <div class="status-bar" id="draftActionStatus" hidden></div>
+            <div class="error-box" id="propStep3Error" hidden role="alert"></div>
+
+            <div class="draft-editor-grid">
+              <div class="editor-block">
+                <label for="editProblem" data-i18n="secProblem">بيان المشكلة</label>
+                <textarea id="editProblem" rows="5"></textarea>
+              </div>
+              <div class="editor-block">
+                <label for="editImportance" data-i18n="secImportance">ليش مهمة</label>
+                <textarea id="editImportance" rows="4"></textarea>
+              </div>
+              <div class="editor-block">
+                <label for="editFactors" data-i18n="secFactors">العوائق أو العوامل المحتملة</label>
+                <textarea id="editFactors" rows="4"></textarea>
+              </div>
+              <div class="editor-block team-decision-block">
+                <label for="editResponse"><span data-i18n="secResponse">الهدف والاستجابة المقترحة</span> <span class="badge-team" data-i18n="teamBadge">يقرّره الفريق</span></label>
+                <textarea id="editResponse" rows="3"></textarea>
+              </div>
+              <div class="editor-block team-decision-block">
+                <label for="editIndicator"><span data-i18n="secIndicator">مؤشر نجاح مقترح</span> <span class="badge-team" data-i18n="teamBadge">يقرّره الفريق</span></label>
+                <textarea id="editIndicator" rows="3"></textarea>
+              </div>
+            </div>
+
+            <div class="draft-refs-section">
+              <h3 data-i18n="refsTitle">مراجع الأدلة</h3>
+              <div class="table-scroll" tabindex="0">
+                <table class="data-table compact" id="draftRefsTable">
+                  <thead>
+                    <tr>
+                      <th data-i18n="thRefRole">الدور</th>
+                      <th data-i18n="thRefQ">السؤال</th>
+                      <th data-i18n="thRefMetric">المؤشر</th>
+                      <th data-i18n="thRefAnswers">الإجابات</th>
+                      <th data-i18n="thRefPct">النسبة</th>
+                      <th data-i18n="thRefCov">التغطية</th>
+                      <th data-i18n="thRefReason">سبب الترتيب</th>
+                    </tr>
+                  </thead>
+                  <tbody id="draftRefsBody"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="wizard-nav">
+              <button type="button" class="btn btn-secondary" id="step3PrevBtn" data-i18n="btnPrev">→ السابق</button>
+              <button type="button" class="btn btn-outline" id="step3StartBtn" data-i18n="btnBackStart">العودة للبداية</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer" data-i18n="footerText">
+      محلي بالكامل — مصدر الأرقام: الملف المرفوع.
+    </footer>
+  </div>
+
+  <script src="/i18n.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+/*
+ * نظام التصميم الموحّد (Design Tokens)
+ * عدّل الألوان والمسافات والخط والحركة من هذا الملف فقط.
+ *
+ * خط ثمانية (Thmanyah Sans):
+ * يُربط محلياً عبر local() فقط — لا تُضمَّن ملفات الخط داخل المشروع ولا يُنزَّل بديل من الإنترنت.
+ */
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: local("thmanyah sans Light"), local("thmanyahsans-Light");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: local("thmanyah sans Regular"), local("thmanyahsans-Regular"), local("thmanyah sans");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: local("thmanyah sans Medium"), local("thmanyahsans-Medium");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: local("thmanyah sans Bold"), local("thmanyahsans-Bold");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Thmanyah Sans";
+  src: local("thmanyah sans Black"), local("thmanyahsans-Black");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  /* الألوان */
+  --bg: #f1f4f8;
+  --surface: #ffffff;
+  --surface-alt: #f6f8fb;
+  --surface-tint: #eef3f8;
+  --border: #dfe6ee;
+  --border-strong: #c4d0dd;
+
+  --text: #16222f;
+  --text-muted: #56677a;
+  --text-inverse: #ffffff;
+
+  --primary: #1a5c78;
+  --primary-hover: #14485f;
+  --primary-soft: #e6f1f6;
+  --focus-ring: #2a7ea3;
+
+  --bar: #257394;
+  --bar-track: #e8eef4;
+  --bar-small: #c48528;
+
+  --ok: #1b6b50;
+  --ok-soft: #e6f4ee;
+  --ok-border: #c2e3d4;
+
+  --warn: #8a4f08;
+  --warn-soft: #fef3e2;
+  --warn-border: #efd29c;
+
+  --danger: #9b2c2c;
+  --danger-soft: #fdecec;
+  --danger-border: #eabcbc;
+
+  --info: #285187;
+  --info-soft: #ebf2fc;
+  --info-border: #c7d9f2;
+
+  /* المسافات */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 22px;
+  --space-6: 28px;
+
+  /* الزوايا (مستوحاة من وضوح ونعومة One UI) */
+  --radius-card: 20px;
+  --radius-section: 16px;
+  --radius-control: 12px;
+  --radius-chip: 10px;
+  --radius-pill: 999px;
+
+  /* الظلال */
+  --shadow-card: 0 2px 6px rgba(18, 36, 56, 0.04), 0 10px 26px rgba(18, 36, 56, 0.04);
+  --shadow-soft: 0 1px 2px rgba(18, 36, 56, 0.05);
+
+  /* الخط وأحجامه (أوزان ثمانية الأصلية: 400 / 500 / 700) */
+  --font-sans: "Thmanyah Sans", "IBM Plex Sans Arabic", "Segoe UI", "Tahoma", "Arial", sans-serif;
+  --text-xs: 0.78rem;
+  --text-sm: 0.86rem;
+  --text-base: 0.94rem;
+  --text-md: 1.05rem;
+  --text-lg: 1.2rem;
+  --text-xl: 1.5rem;
+  --text-stat: 1.85rem;
+
+  /* الحركة المحلية (180–280ms) */
+  --dur-fast: 180ms;
+  --dur-med: 240ms;
+  --dur-slow: 280ms;
+  --ease-ui: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* الأبعاد */
+  --container-max: 1180px;
+  --touch-min: 42px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dur-fast: 0ms;
+    --dur-med: 0ms;
+    --dur-slow: 0ms;
+  }
+}
