@@ -1,9 +1,24 @@
 # من الاستبيان لمقترح التمويل (Survey to Funding Proposal)
 
-> Local, single-user Python prototype. Start with `python app.py`. Upload an Excel workbook, review the detected columns, and turn traceable survey evidence into an editable Arabic proposal draft. The interface supports Arabic and English. This version is not designed for public, multi-user hosting. The tests generate synthetic inputs; no survey workbook is bundled.
+> A local Python prototype that turns Excel survey responses into traceable evidence and an editable Arabic funding proposal draft. The interface supports Arabic and English. The screenshots use synthetic data.
 
+## ليش عملت هالمشروع؟
 
-تطبيق ويب محلي بـ **Python** لتحويل أي ملف استبيان `Excel (.xlsx)` إلى تحليل قابل للتتبّع ثم مسودة مبادرة مبنية على أدلته، دون نشر أو خدمات خارجية أو ذكاء اصطناعي.
+بشغلنا مع فريق دويت، كنا نجمع الردود عبر Microsoft Forms. قبل ما نكتب مقترح لجهة داعمة، كان لازم ننظّف ملف Excel ونفرز الردود ونحسب النتائج، وبعدين نرجع للأسئلة الأصلية لنتأكّد من كل رقم بدنا نستخدمه. هالخطوات كانت تتكرّر مع كل مقترح.
+
+صمّمت مسار العمل وحدّدت قواعد التحقق، وطوّرت النموذج بمساعدة أدوات البرمجة بالذكاء الاصطناعي. الأداة بتقترح مطابقة الأعمدة ليراجعها المستخدم، وبتحسب النسب بمقام واضح، وبتقترح أدلّة مرتبطة بالسؤال والعدد والمقام. المستخدم بيختار الأدلة وبيعدّل المسودة قبل التصدير. الحسابات وقالب المسودة محليين؛ التطبيق ما بيستدعي أي نموذج ذكاء اصطناعي ليحسب الأرقام أو يولّد النص.
+
+**حدود النسخة:** نموذج أولي محلي لمستخدم واحد، مو استضافة عامة. بيطلع مسودة مبنية على الأدلة، مو طلب تمويل كامل. بيانات العرض والاختبارات اصطناعية، وما في ملفات استبيان فعلية بالمستودع.
+
+## لقطات من التطبيق
+
+**١. شاشة رفع ملف الاستبيان**
+
+![شاشة رفع Excel](screenshots/01-upload.png)
+
+**٢. مسودة قابلة للتعديل والتنزيل، ببيانات اختبار اصطناعية**
+
+![شاشة المسودة والتصدير](screenshots/02-draft.png)
 
 ---
 
