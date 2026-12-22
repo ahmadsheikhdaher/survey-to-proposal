@@ -1,5 +1,7 @@
 # من الاستبيان لمقترح التمويل (Survey to Funding Proposal)
 
+[جرّب الديمو ببيانات تجريبية · Try the live demo](https://ahmadsheikhdaher.github.io/survey-to-proposal/)
+
 > A local Python prototype that turns Excel survey responses into traceable evidence and an editable Arabic funding proposal draft. The interface supports Arabic and English. The screenshots use synthetic data.
 
 ## ليش عملت هالمشروع؟
